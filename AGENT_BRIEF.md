@@ -59,5 +59,8 @@ Write both files with the Write tool (writing through the shell is blocked).
      actual result, expected result, severity (blocker / major / minor / cosmetic).
    - Device-specific layout problems (same format, shorter).
    - The persona's opinion in their own words: would they keep the app? score /10.
+   - Then, under the heading "## What would make it a 10", 3 to 5 bullets in the persona's own words: what the app would
+     have to DO or BE for this person to give it 10/10 and tell a friend. Wishes, not bugs: things missing, not things broken.
+     Rank them, biggest first. Be concrete (a screen, a moment, a feature), never generic ("faster", "better design").
 2. `results/<persona>/findings.json`:
    `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}]}`
