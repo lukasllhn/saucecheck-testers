@@ -10,6 +10,17 @@ size() {
 f=sorted(glob.glob('results/**/*.png',recursive=True),key=os.path.getmtime)
 print(Image.open(f[-1]).size[1] if f else 844)" 2>/dev/null || echo 844)
 }
+# A slow simulator makes AXe refuse input before anything is sent: only that case is safe to repeat.
+axe() {
+  local out rc wait
+  for wait in ${AXE_WAITS:-0 2 4 8 12}; do
+    sleep "$wait"
+    rc=0; out=$(command axe "$@" 2>&1) || rc=$?
+    case "$out" in *"No input was sent"*) rc=1 ;; *) break ;; esac
+  done
+  [ -z "$out" ] || printf '%s\n' "$out"
+  return "$rc"
+}
 case "${1:-}" in
   tap) axe tap -x "$2" -y "$3" --udid "$UDID" ;;
   long-press) axe touch -x "$2" -y "$3" --down --up --delay 1 --udid "$UDID" ;;
