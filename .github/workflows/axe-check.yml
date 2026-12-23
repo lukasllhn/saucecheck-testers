@@ -11,6 +11,8 @@ jobs:
         include:
           - { os: macos-26, ios: '26' }
           - { os: macos-15, ios: '18' }
+          - { os: macos-15-intel, ios: '18' }
+          - { os: macos-26-intel, ios: '26' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
