@@ -5,10 +5,16 @@ on:
 permissions: { contents: read }
 jobs:
   check:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-26, ios: '26' }
+          - { os: macos-15, ios: '18' }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: python3 axe_install_and_test.py
-        env: { HOMEBREW_NO_AUTO_UPDATE: "1" }
+        env: { HOMEBREW_NO_AUTO_UPDATE: "1", IOS: "${{ matrix.ios }}" }
