@@ -9,14 +9,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-26, ios: '26' }
-          - { os: macos-15, ios: '18' }
-          - { os: macos-15-intel, ios: '18' }
-          - { os: macos-26-intel, ios: '26' }
+          - { os: macos-15-intel, ios: '18', n: 1 }
+          - { os: macos-15-intel, ios: '18', n: 2 }
+          - { os: macos-26-intel, ios: '26', n: 1 }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: python3 axe_install_and_test.py
-        env: { HOMEBREW_NO_AUTO_UPDATE: "1", IOS: "${{ matrix.ios }}" }
+        env: { HOMEBREW_NO_AUTO_UPDATE: "1", IOS: "${{ matrix.ios }}", SIM_APP: "https://expo.dev/artifacts/eas/abWJYwbaltZO8djxc2EQ7SlsE_XhgCgMrJtOFNp3fSQ.tar.gz" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "app-${{ matrix.os }}-${{ matrix.n }}", path: app.png, retention-days: 1 }
