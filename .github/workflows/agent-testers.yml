@@ -415,7 +415,7 @@ jobs:
 
   ios:
     needs: [plan, build-ios]
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 120
     strategy:
       fail-fast: false
@@ -491,6 +491,8 @@ jobs:
           GH_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN || github.token }}
         run: bash scripts/bug_report.sh
 
+      - name: Wait until the Mac is calm
+        run: bash scripts/ios/settle.sh
       - name: Agent
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
