@@ -1,12 +1,17 @@
 """Replaces the focused field's content on the iOS simulator. The text is
 pasted (simulator pasteboard + Cmd+V), so accents and symbols survive and iOS
 autocorrect cannot change it. Usage: python3 scripts/ios/type.py "text" """
-import os, subprocess, sys, unicodedata
+import os, subprocess, sys, time, unicodedata
 
 
 def type_text(text, udid, run=subprocess.run):
     def axe(*a):
-        return run(["axe", *a, "--udid", udid], capture_output=True, text=True)
+        for wait in (0, 2, 4, 8, 12):   # a slow simulator refuses input before anything is sent
+            time.sleep(wait)
+            r = run(["axe", *a, "--udid", udid], capture_output=True, text=True)
+            if "No input was sent" not in (r.stderr or "") + (r.stdout or ""):
+                break
+        return r
 
     axe("key-combo", "--modifiers", "227", "--key", "4")   # Cmd+A
     axe("key", "42")                                        # delete
