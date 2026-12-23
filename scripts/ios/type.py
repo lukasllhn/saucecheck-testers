@@ -6,14 +6,13 @@ import os, subprocess, sys, time, unicodedata
 
 def type_text(text, udid, run=subprocess.run):
     def axe(*a):
-        for wait in (0, 2, 4, 8, 12):   # a slow simulator refuses input before anything is sent
+        for wait in (0, 2, 4):   # a slow simulator refuses input before anything is sent
             time.sleep(wait)
             r = run(["axe", *a, "--udid", udid], capture_output=True, text=True)
             if "No input was sent" not in (r.stderr or "") + (r.stdout or ""):
                 break
         return r
 
-    axe("key-combo", "--modifiers", "227", "--key", "4")   # Cmd+A
     axe("key", "42")                                        # delete
     axe("key-sequence", "--keycodes", ",".join(["42"] * 60), "--delay", "0.02")
     if text == "":
