@@ -63,4 +63,11 @@ Write both files with the Write tool (writing through the shell is blocked).
      have to DO or BE for this person to give it 10/10 and tell a friend. Wishes, not bugs: things missing, not things broken.
      Rank them, biggest first. Be concrete (a screen, a moment, a feature), never generic ("faster", "better design").
 2. `results/<persona>/findings.json`:
-   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}]}`
+   `{"score": 7, "issues": [{"title": "...", "severity": "major", "screen": "Sign-up", "screens": ["05", "06"]}], "goal": <true|false|null>, "sus": [<10 numbers>]}`
+   Decide `score` first, from the opinion in the report. Then add these two and never go back to change the score:
+   - `goal`: true only if you reached the persona's goal (personas.json, `goal`) inside the app, seen on a screenshot. Else false.
+     If the test tool stopped you, not the app: null.
+   - `sus`: the persona's answers, 1 (strongly disagree) to 5 (strongly agree), in this order: 1 I would like to use this app
+     frequently. 2 I found it unnecessarily complex. 3 It was easy to use. 4 I would need help from a technical person to use it.
+     5 The functions were well integrated. 6 There was too much inconsistency. 7 Most people would learn it very quickly.
+     8 I found it very cumbersome to use. 9 I felt very confident using it. 10 I needed to learn a lot before I could get going.
