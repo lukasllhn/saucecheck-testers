@@ -14,7 +14,7 @@ print(sh("brew", "install", "-q", "cameroncooke/axe/axe", t=600).returncode)
 new = sh("which", "axe").stdout.strip()
 print("old", sh(old, "--version").stdout.strip(), "new", sh(new, "--version").stdout.strip(), flush=True)
 xc = sorted(__import__("glob").glob("/Applications/Xcode_26.2*.app"))[-1]; sh("sudo", "xcode-select", "-s", xc)
-udid = sh("python3", "scripts/ios/create_sim.py", "iPhone 16 Pro Max", "26").stdout.split("UDID=")[1].split()[0]
+udid = sh("python3", "scripts/ios/create_sim.py", "iPhone 16 Pro Max", os.environ["IOS"]).stdout.split("UDID=")[1].split()[0]
 sh("xcrun", "simctl", "boot", udid); print("boot", sh("xcrun", "simctl", "bootstatus", udid, "-b", t=600).returncode, flush=True)
 APP = "com.apple.Preferences"
 def shot():
@@ -26,8 +26,17 @@ def fresh():
     sh("xcrun", "simctl", "terminate", udid, APP); sh("xcrun", "simctl", "launch", udid, APP); time.sleep(3)
 sh("python3", "-m", "pip", "install", "-q", "--break-system-packages", "pillow")
 ACTS = {"swipe": ["swipe", "--start-x", "220", "--start-y", "700", "--end-x", "220", "--end-y", "250", "--duration", "0.5"], "tap": ["tap", "-x", "220", "-y", "420"]}
-res, t0 = [], time.time()
-while time.time() - t0 < 14 * 60:
+print("cores", os.cpu_count(), "ram GB", round(os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30, 1), flush=True)
+def top(tag):
+    ls = [l.split(None, 2) for l in sh("ps", "-A", "-r", "-o", "%cpu=,rss=,comm=").stdout.splitlines()]
+    vm = sh("sysctl", "-n", "vm.swapusage").stdout.strip()
+    print("TOP", tag, "load", [round(x) for x in os.getloadavg()], "procs", len(ls), "|", vm, "|", "; ".join(f"{l[0]}% {int(l[1])//1024}MB {l[2].split('/')[-1][:34]}" for l in ls[:9]), flush=True)
+fresh(); t0 = time.time()
+while time.time() - t0 < 6 * 60:
+    top(f"idle {int(time.time() - t0)}s"); time.sleep(40)
+res, t0, n = [], time.time(), 0
+while time.time() - t0 < 7 * 60:
+    n += 1; top(f"tapping {int(time.time() - t0)}s") if n % 2 else None
     for who, exe in (("new", new), ("old", old)):
         for act, args in ACTS.items():
             fresh(); a = shot(); s = time.time(); r = sh(exe, *args, "--udid", udid); ms = int((time.time() - s) * 1000); time.sleep(1.2)
