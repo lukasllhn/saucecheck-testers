@@ -15,7 +15,7 @@ new = sh("which", "axe").stdout.strip()
 print("old", sh(old, "--version").stdout.strip(), "new", sh(new, "--version").stdout.strip(), flush=True)
 r = sh("python3", "-m", "pip", "install", "-q", "--break-system-packages", "pillow", t=300); print("pillow", r.returncode, r.stderr[-200:], flush=True)
 import PIL.Image
-urllib.request.urlretrieve(os.environ["SIM_APP"], "/tmp/sim.tgz"); sh("tar", "xzf", "/tmp/sim.tgz", "-C", "/tmp", check=True, t=300)
+sh("curl", "-fsSL", os.environ["SIM_APP"], "-o", "/tmp/sim.tgz", check=True, t=300); sh("tar", "xzf", "/tmp/sim.tgz", "-C", "/tmp", check=True, t=300)
 xc = sorted(__import__("glob").glob("/Applications/Xcode_26.2*.app"))[-1]; sh("sudo", "xcode-select", "-s", xc)
 udid = sh("python3", "scripts/ios/create_sim.py", "iPhone 16 Pro Max", os.environ["IOS"]).stdout.split("UDID=")[1].split()[0]
 sh("xcrun", "simctl", "boot", udid); print("boot", sh("xcrun", "simctl", "bootstatus", udid, "-b", t=600).returncode, flush=True)
