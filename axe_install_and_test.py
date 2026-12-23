@@ -13,6 +13,9 @@ old = [os.path.join(d, "axe") for d, _, f in os.walk(os.path.abspath("axe1")) if
 print(sh("brew", "install", "-q", "cameroncooke/axe/axe", t=600).returncode)
 new = sh("which", "axe").stdout.strip()
 print("old", sh(old, "--version").stdout.strip(), "new", sh(new, "--version").stdout.strip(), flush=True)
+r = sh("python3", "-m", "pip", "install", "-q", "--break-system-packages", "pillow", t=300); print("pillow", r.returncode, r.stderr[-200:], flush=True)
+import PIL.Image
+urllib.request.urlretrieve(os.environ["SIM_APP"], "/tmp/sim.tgz"); sh("tar", "xzf", "/tmp/sim.tgz", "-C", "/tmp", check=True, t=300)
 xc = sorted(__import__("glob").glob("/Applications/Xcode_26.2*.app"))[-1]; sh("sudo", "xcode-select", "-s", xc)
 udid = sh("python3", "scripts/ios/create_sim.py", "iPhone 16 Pro Max", os.environ["IOS"]).stdout.split("UDID=")[1].split()[0]
 sh("xcrun", "simctl", "boot", udid); print("boot", sh("xcrun", "simctl", "bootstatus", udid, "-b", t=600).returncode, flush=True)
@@ -24,18 +27,19 @@ def shot():
 def moved(a, b): return sum(abs(x - y) > 12 for x, y in zip(a, b)) > 60
 def fresh():
     sh("xcrun", "simctl", "terminate", udid, APP); sh("xcrun", "simctl", "launch", udid, APP); time.sleep(3)
-sh("python3", "-m", "pip", "install", "-q", "--break-system-packages", "pillow")
 ACTS = {"swipe": ["swipe", "--start-x", "220", "--start-y", "700", "--end-x", "220", "--end-y", "250", "--duration", "0.5"], "tap": ["tap", "-x", "220", "-y", "420"]}
 print("cores", os.cpu_count(), "ram GB", round(os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30, 1), flush=True)
 def top(tag):
     ls = [l.split(None, 2) for l in sh("ps", "-A", "-r", "-o", "%cpu=,rss=,comm=").stdout.splitlines()]
     vm = sh("sysctl", "-n", "vm.swapusage").stdout.strip()
     print("TOP", tag, "load", [round(x) for x in os.getloadavg()], "procs", len(ls), "|", vm, "|", "; ".join(f"{l[0]}% {int(l[1])//1024}MB {l[2].split('/')[-1][:34]}" for l in ls[:9]), flush=True)
-fresh(); t0 = time.time()
-while time.time() - t0 < 6 * 60:
-    top(f"idle {int(time.time() - t0)}s"); time.sleep(40)
+print("install", sh("xcrun", "simctl", "install", udid, "/tmp/Saucecheck.app", t=300).returncode, flush=True)
+top("before settle"); print(sh("bash", "settle.sh", t=700).stdout.strip(), flush=True); top("after settle")
+r = sh("xcrun", "simctl", "launch", udid, "app.saucecheck"); time.sleep(20); print("app launch", r.returncode, r.stdout.strip(), flush=True)
+print("app runs", "app.saucecheck" in sh("xcrun", "simctl", "spawn", udid, "launchctl", "list").stdout, flush=True)
+sh("xcrun", "simctl", "io", udid, "screenshot", "--type=png", "app.png"); top("app open")
 res, t0, n = [], time.time(), 0
-while time.time() - t0 < 7 * 60:
+while time.time() - t0 < 8 * 60:
     n += 1; top(f"tapping {int(time.time() - t0)}s") if n % 2 else None
     for who, exe in (("new", new), ("old", old)):
         for act, args in ACTS.items():
